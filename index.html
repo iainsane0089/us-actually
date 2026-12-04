@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <title>Us, Actually — a little couples game</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f8f6f1;
+      --card: #fffefa;
+      --card-soft: #f7f5ef;
+      --ink: #292923;
+      --muted: #89877e;
+      --line: #e9e6dd;
+      --accent: #bd6650;
+      --accent-deep: #96503f;
+      --accent-pale: #f7e9e3;
+      --green: #587a62;
+      --green-pale: #eaf0e8;
+      --shadow: 0 24px 70px rgb(52 43 31 / 9%), 0 3px 12px rgb(52 43 31 / 4%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #191a17;
+        --card: #22231f;
+        --card-soft: #2a2b26;
+        --ink: #f0eee7;
+        --muted: #a4a196;
+        --line: #3a3b34;
+        --accent: #e49a80;
+        --accent-deep: #f0b29e;
+        --accent-pale: #3b2b26;
+        --green: #a8c6a9;
+        --green-pale: #29362a;
+        --shadow: 0 24px 70px rgb(0 0 0 / 28%), 0 3px 12px rgb(0 0 0 / 14%);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 18px 36px;
+      background:
+        radial-gradient(ellipse at 50% -8%, rgb(226 202 180 / 40%), transparent 48%),
+        var(--page);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          radial-gradient(ellipse at 50% -8%, rgb(103 66 54 / 22%), transparent 48%),
+          var(--page);
+      }
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app { width: min(100%, 520px); margin: 0 auto; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 25px;
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+      border-radius: 10px;
+      background: var(--accent-pale);
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+
+    .game-card {
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+      border-radius: 23px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .screen { padding: 34px 36px 32px; animation: appear 280ms ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent-deep);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      max-width: 420px;
+      margin-bottom: 13px;
+      font-size: clamp(32px, 8vw, 43px);
+      font-weight: 690;
+      letter-spacing: -.06em;
+      line-height: 1.07;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(25px, 6vw, 32px);
+      font-weight: 670;
+      letter-spacing: -.045em;
+      line-height: 1.18;
+    }
+
+    .intro, .supporting {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .intro { max-width: 380px; margin-bottom: 25px; }
+
+    .heart-stamp {
+      display: grid;
+      width: 60px;
+      height: 60px;
+      place-items: center;
+      margin: 0 0 23px;
+      border-radius: 19px;
+      background: var(--accent-pale);
+      color: var(--accent);
+      transform: rotate(-5deg);
+    }
+
+    .heart-stamp svg { width: 28px; height: 28px; }
+
+    .name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .field-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
+
+    .name-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .name-input::placeholder { color: var(--muted); opacity: .8; }
+    .name-input:focus {
+      border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+      background: var(--card);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+    }
+
+    .primary-button, .secondary-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 680;
+      transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .primary-button {
+      background: #a55340;
+      color: #fffaf7;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .primary-button { background: #e49a80; color: #281c17; }
+    }
+
+    .primary-button:hover { transform: translateY(-1px); box-shadow: 0 5px 13px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .primary-button:active, .secondary-button:active { transform: scale(.98); }
+    .primary-button svg, .secondary-button svg { width: 17px; height: 17px; }
+    .start-button { width: 100%; }
+
+    .how-to {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      margin-top: 23px;
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .how-to svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--accent); }
+    .how-to p { margin: 0; }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .round-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: var(--green-pale);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .score-pill svg { width: 14px; height: 14px; }
+
+    .progress-track {
+      height: 4px;
+      overflow: hidden;
+      margin-bottom: 26px;
+      border-radius: 99px;
+      background: var(--line);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 300ms ease;
+    }
+
+    .prompt {
+      margin: 0 0 22px;
+      font-size: clamp(23px, 5.7vw, 30px);
+      font-weight: 650;
+      letter-spacing: -.04em;
+      line-height: 1.25;
+    }
+
+    .picker-label {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .picker-label strong { color: var(--accent-deep); font-weight: 700; }
+
+    .choice-list { display: grid; gap: 10px; }
+
+    .choice-button {
+      display: flex;
+      min-height: 58px;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 170ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease;
+    }
+
+    .choice-button:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+      background: var(--card-soft);
+      box-shadow: 0 4px 12px rgb(50 42 32 / 5%);
+    }
+
+    .choice-letter {
+      display: grid;
+      width: 29px;
+      height: 29px;
+      flex: 0 0 29px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      transition: background 170ms ease, color 170ms ease;
+    }
+
+    .choice-button:hover .choice-letter { background: var(--accent-pale); color: var(--accent-deep); }
+    .choice-text { font-size: 14px; font-weight: 560; }
+
+    .handoff {
+      display: grid;
+      min-height: 310px;
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .handoff .heart-stamp { margin-inline: auto; }
+    .handoff h2 { max-width: 340px; }
+    .handoff .supporting { max-width: 320px; margin-bottom: 22px; }
+
+    .reveal-grid { display: grid; gap: 10px; margin: 20px 0 17px; }
+
+    .answer-card {
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card-soft);
+    }
+
+    .answer-owner {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .answer-text { font-size: 14px; font-weight: 620; }
+    .answer-card.is-match { border-color: color-mix(in srgb, var(--green) 37%, var(--line)); background: var(--green-pale); }
+
+    .result-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 21px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-note svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--accent); }
+    .result-note.is-match { color: var(--green); }
+
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; }
+    .quiet-button { padding: 8px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; }
+    .quiet-button:hover { color: var(--ink); }
+
+    .final-score {
+      display: grid;
+      width: 132px;
+      height: 132px;
+      place-content: center;
+      margin: 21px auto 23px;
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+      border-radius: 50%;
+      background: var(--accent-pale);
+      color: var(--accent-deep);
+      text-align: center;
+      animation: pop 420ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    @keyframes pop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
+    .final-number { font-size: 39px; font-weight: 730; letter-spacing: -.06em; line-height: 1.1; }
+    .final-caption { margin-top: 3px; font-size: 11px; font-weight: 650; }
+    .final-copy { max-width: 360px; margin: 0 auto 22px; color: var(--muted); font-size: 14px; text-align: center; }
+    .final-actions { display: grid; gap: 9px; }
+    .secondary-button { width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+    .secondary-button:hover { background: var(--card-soft); }
+
+    .app-note { margin: 17px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 28px 13px 24px; }
+      .screen { padding: 27px 22px 24px; }
+      .name-fields { gap: 9px; }
+    }
+
+    @media (max-width: 360px) {
+      .name-fields { grid-template-columns: 1fr; }
+      .screen { padding-inline: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 16.4s-6.2-3.8-6.2-8.1a3.3 3.3 0 0 1 6.2-1.6 3.3 3.3 0 0 1 6.2 1.6c0 4.3-6.2 8.1-6.2 8.1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Us, Actually
+    </div>
+    <section class="game-card" id="game" aria-live="polite"></section>
+    <p class="app-note">A tiny game for two. No scorekeeping required.</p>
+  </main>
+
+  <script>
+    (() => {
+      const questions = [
+        { prompt: "The perfect slow morning starts with…", options: ["Coffee and a long chat", "One more hour of sleep"] },
+        { prompt: "Our ideal no-plans day is more…", options: ["Out exploring somewhere new", "Cozy at home, snacks included"] },
+        { prompt: "For a little celebration, we'd choose…", options: ["A dinner out, just us", "Takeout and our favorite show"] },
+        { prompt: "If we could teleport away this weekend…", options: ["Somewhere sunny by the water", "A cabin with a great view"] },
+        { prompt: "The best kind of surprise is…", options: ["A thoughtful little gift", "A plan for an unexpected adventure"] },
+        { prompt: "When one of us has a long day, the best reset is…", options: ["A hug and a listening ear", "A snack and a little quiet time"] },
+        { prompt: "Pick our dream date night mood…", options: ["Dress up and make a night of it", "Comfy clothes and absolutely no schedule"] },
+        { prompt: "A perfect shared playlist needs more…", options: ["Songs we can sing together", "Something mellow for the drive"] },
+        { prompt: "If we adopted a silly tradition, it should be…", options: ["A weekly mini date", "A very serious Sunday breakfast"] },
+        { prompt: "The tiny thing that makes a day feel special is…", options: ["A sweet message out of nowhere", "Doing an ordinary thing together"] }
+      ];
+
+      const heartSvg = '<path d="M10 16.4s-6.2-3.8-6.2-8.1a3.3 3.3 0 0 1 6.2-1.6 3.3 3.3 0 0 1 6.2 1.6c0 4.3-6.2 8.1-6.2 8.1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      const sparkleSvg = '<path d="m10 2 1.7 5.3L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.7L10 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m15.8 13.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="currentColor"/>';
+      const arrowSvg = '<path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+
+      const game = document.querySelector("#game");
+      const state = {
+        screen: "start",
+        names: ["", ""],
+        round: 0,
+        firstPicker: 0,
+        picks: [null, null],
+        score: 0
+      };
+
+      function node(tag, className = "", text = "") {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text) element.textContent = text;
+        return element;
+      }
+
+      function svg(markup) {
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 20 20");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = markup;
+        return icon;
+      }
+
+      function button(label, className, action, iconMarkup = "") {
+        const element = node("button", className, label);
+        element.type = "button";
+        if (iconMarkup) element.prepend(svg(iconMarkup));
+        element.addEventListener("click", action);
+        return element;
+      }
+
+      function stamp(markup = heartSvg) {
+        const element = node("div", "heart-stamp");
+        element.setAttribute("aria-hidden", "true");
+        element.append(svg(markup));
+        return element;
+      }
+
+      function setScreen(name) {
+        state.screen = name;
+        render();
+      }
+
+      function startGame(names) {
+        state.names = names;
+        state.round = 0;
+        state.firstPicker = 0;
+        state.picks = [null, null];
+        state.score = 0;
+        setScreen("pick");
+      }
+
+      function beginRound() {
+        state.picks = [null, null];
+        state.firstPicker = state.round % 2;
+        setScreen("pick");
+      }
+
+      function choose(player, choice) {
+        state.picks[player] = choice;
+        if (state.picks[1 - player] === null) {
+          setScreen("handoff");
+          return;
+        }
+        if (state.picks[0] === state.picks[1]) state.score += 1;
+        setScreen("reveal");
+      }
+
+      function nextRound() {
+        state.round += 1;
+        if (state.round >= questions.length) {
+          setScreen("final");
+          return;
+        }
+        beginRound();
+      }
+
+      function renderStart() {
+        const screen = node("div", "screen");
+        screen.append(stamp());
+        screen.append(node("p", "eyebrow", "A two-player little game"));
+        screen.append(node("h1", "", "How well do you know each other?"));
+        screen.append(node("p", "intro", "Make a few tiny guesses about your favorite person. Pick your answers in secret, then see where your instincts meet."));
+
+        const form = node("form", "setup-form");
+        const fields = node("div", "name-fields");
+        ["You", "Your person"].forEach((label, index) => {
+          const wrap = node("div", "name-field");
+          const inputLabel = node("label", "field-label", label);
+          const input = node("input", "name-input");
+          input.type = "text";
+          input.maxLength = 24;
+          input.required = true;
+          input.autocomplete = "off";
+          input.placeholder = index === 0 ? "e.g. Alex" : "e.g. Jamie";
+          input.setAttribute("aria-label", label);
+          wrap.append(inputLabel, input);
+          fields.append(wrap);
+        });
+        const start = button("Let's play", "primary-button start-button", () => {});
+        start.type = "submit";
+        start.append(svg(arrowSvg));
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          const inputs = [...fields.querySelectorAll("input")];
+          const names = inputs.map((input, index) => input.value.trim() || (index ? "Your person" : "You"));
+          if (!names[0] || !names[1]) return;
+          startGame(names);
+        });
+        form.append(fields, start);
+        screen.append(form);
+
+        const howTo = node("div", "how-to");
+        howTo.append(svg('<path d="M10 2.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4Z" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v4m0-6h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'));
+        howTo.append(node("p", "", "Take turns picking an answer and passing the phone. Match answers to earn a point. Ten questions, zero pressure."));
+        screen.append(howTo);
+        game.replaceChildren(screen);
+      }
+
+      function renderGameTop() {
+        const top = node("div", "game-top");
+        top.append(node("span", "round-label", `Round ${state.round + 1} of ${questions.length}`));
+        const score = node("span", "score-pill");
+        score.append(svg(sparkleSvg), node("span", "", `${state.score} ${state.score === 1 ? "match" : "matches"}`));
+        top.append(score);
+        const progress = node("div", "progress-track");
+        progress.setAttribute("role", "progressbar");
+        progress.setAttribute("aria-label", "Game progress");
+        progress.setAttribute("aria-valuemin", "0");
+        progress.setAttribute("aria-valuemax", String(questions.length));
+        progress.setAttribute("aria-valuenow", String(state.round + 1));
+        const fill = node("div", "progress-fill");
+        fill.style.width = `${((state.round + 1) / questions.length) * 100}%`;
+        progress.append(fill);
+        return [top, progress];
+      }
+
+      function renderPick() {
+        const screen = node("div", "screen");
+        const [top, progress] = renderGameTop();
+        screen.append(top, progress);
+        screen.append(node("p", "eyebrow", "Go with your gut"));
+        screen.append(node("h2", "prompt", questions[state.round].prompt));
+        const picker = state.picks[state.firstPicker] === null ? state.firstPicker : 1 - state.firstPicker;
+        screen.append(node("p", "picker-label", ""));
+        screen.lastChild.append(document.createTextNode("It's "), node("strong", "", `${state.names[picker]}'s turn`), document.createTextNode(" to choose."));
+        const choices = node("div", "choice-list");
+        questions[state.round].options.forEach((option, index) => {
+          const choice = node("button", "choice-button");
+          choice.type = "button";
+          choice.append(node("span", "choice-letter", String.fromCharCode(65 + index)), node("span", "choice-text", option));
+          choice.addEventListener("click", () => choose(picker, index));
+          choices.append(choice);
+        });
+        screen.append(choices);
+        const bottom = node("div", "bottom-row");
+        bottom.append(button("Start over", "quiet-button", () => setScreen("start")));
+        screen.append(bottom);
+        game.replaceChildren(screen);
+      }
+
+      function renderHandoff() {
+        const screen = node("div", "screen handoff");
+        const nextPlayer = state.picks[0] === null ? 0 : 1;
+        screen.append(stamp('<path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'));
+        screen.append(node("p", "eyebrow", "Keep it a secret"));
+        screen.append(node("h2", "", `Pass the phone to ${state.names[nextPlayer]}`));
+        screen.append(node("p", "supporting", "No peeking at the other answer. Your turn is up next."));
+        screen.append(button(`Ready, ${state.names[nextPlayer]}`, "primary-button", () => setScreen("pick"), arrowSvg));
+        game.replaceChildren(screen);
+      }
+
+      function renderReveal() {
+        const screen = node("div", "screen");
+        const [top, progress] = renderGameTop();
+        screen.append(top, progress);
+        const matched = state.picks[0] === state.picks[1];
+        screen.append(node("p", "eyebrow", matched ? "A little in sync" : "Plot twist"));
+        screen.append(node("h2", "prompt", matched ? "You picked the same thing." : "Different answers. Still a good answer."));
+        const answers = node("div", "reveal-grid");
+        state.names.forEach((name, index) => {
+          const card = node("div", `answer-card${matched ? " is-match" : ""}`);
+          card.append(node("span", "answer-owner", name));
+          card.append(node("span", "answer-text", questions[state.round].options[state.picks[index]]));
+          answers.append(card);
+        });
+        screen.append(answers);
+        const note = node("p", `result-note${matched ? " is-match" : ""}`);
+        note.append(svg(matched
+          ? '<path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+          : '<path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'));
+        note.append(node("span", "", matched ? "Match! Add one to your shared score." : "Different picks make for better stories."));
+        screen.append(note);
+        const bottom = node("div", "bottom-row");
+        bottom.append(button("Start over", "quiet-button", () => setScreen("start")));
+        bottom.append(button(state.round === questions.length - 1 ? "See our score" : "Next question", "primary-button", nextRound, arrowSvg));
+        screen.append(bottom);
+        game.replaceChildren(screen);
+      }
+
+      function renderFinal() {
+        const screen = node("div", "screen");
+        screen.append(stamp(sparkleSvg));
+        screen.append(node("p", "eyebrow", "That's a wrap"));
+        screen.append(node("h2", "", "Your kind of in sync."));
+        const score = node("div", "final-score");
+        score.append(node("div", "final-number", `${state.score}/${questions.length}`));
+        score.append(node("div", "final-caption", "shared matches"));
+        screen.append(score);
+        const copy = state.score >= 8
+          ? "Nearly mind-readers. Or maybe you just know how to pay attention to each other."
+          : state.score >= 4
+            ? "A lovely mix of same wavelength and delightful surprises."
+            : "Plenty left to learn—and even more fun reasons to ask.";
+        screen.append(node("p", "final-copy", copy));
+        const actions = node("div", "final-actions");
+        actions.append(button("Play again", "primary-button", () => startGame(state.names), arrowSvg));
+        actions.append(button("Change names", "secondary-button", () => setScreen("start")));
+        screen.append(actions);
+        game.replaceChildren(screen);
+      }
+
+      function render() {
+        if (state.screen === "start") renderStart();
+        else if (state.screen === "pick") renderPick();
+        else if (state.screen === "handoff") renderHandoff();
+        else if (state.screen === "reveal") renderReveal();
+        else renderFinal();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
